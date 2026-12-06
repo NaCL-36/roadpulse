@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadPulse — 3D Living City Digital Twin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Command Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <div>
+        <h1>RoadPulse <span class="badge-pro">3D LIVING CITY</span></h1>
+        <p id="city-subtitle">Mansoura Smart District • Real-Time 3D Traffic & Pedestrian Simulation</p>
+      </div>
+    </div>
+
+    <!-- Virtual City Clock & Period -->
+    <div class="clock-panel">
+      <div class="clock-display">
+        <span class="clock-label">CITY TIME</span>
+        <span id="virtual-clock">07:00</span>
+      </div>
+      <span id="day-period-badge" class="period-badge morning">MORNING RUSH</span>
+    </div>
+
+    <!-- Time & Speed Simulation Controls -->
+    <div class="sim-controls">
+      <div class="control-group">
+        <span class="ctrl-label">Sim Speed:</span>
+        <button class="btn-chip" data-speed="0" onclick="setSpeed(0)">⏸</button>
+        <button class="btn-chip active" data-speed="1" onclick="setSpeed(1)">1x</button>
+        <button class="btn-chip" data-speed="3" onclick="setSpeed(3)">3x</button>
+        <button class="btn-chip" data-speed="8" onclick="setSpeed(8)">8x</button>
+      </div>
+
+      <div class="control-group">
+        <span class="ctrl-label">Jump To:</span>
+        <button class="btn-chip" onclick="jumpTime(7, 30)">07:30 Morning</button>
+        <button class="btn-chip" onclick="jumpTime(12, 0)">12:00 Noon</button>
+        <button class="btn-chip" onclick="jumpTime(17, 30)">17:30 Sunset</button>
+        <button class="btn-chip" onclick="jumpTime(21, 0)">21:00 Night</button>
+      </div>
+
+      <div class="autopilot-box">
+        <span>AI Auto-Pilot</span>
+        <label class="switch">
+          <input type="checkbox" id="autopilot-toggle" checked onchange="toggleAutoPilot(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left/Center: Full 3D Three.js World -->
+    <section class="map-section" id="canvas-container">
+      <!-- Floating 3D HTML Labels Layer -->
+      <div id="labels-overlay"></div>
+
+      <!-- 3D Camera Presets Bar -->
+      <div class="camera-dock">
+        <button class="cam-btn active" id="btn-cam-overview" onclick="setCameraPreset('overview')">🏙️ City 3D</button>
+        <button class="cam-btn" id="btn-cam-cafe" onclick="setCameraPreset('cafe')">☕ Cafe Street</button>
+        <button class="cam-btn" id="btn-cam-square" onclick="setCameraPreset('square')">🚦 Central Square</button>
+        <button class="cam-btn" id="btn-cam-hospital" onclick="setCameraPreset('hospital')">🏥 Hospital Ave</button>
+        <button class="cam-btn" id="btn-cam-orbit" onclick="toggleOrbit()">🎥 Auto-Orbit</button>
+        <button class="cam-btn active" id="btn-labels" onclick="toggleLabels()">🏷️ Labels</button>
+      </div>
+
+      <!-- Camera Hint -->
+      <div class="controls-hint">
+        Left-Drag: Rotate • Right-Drag: Pan • Scroll: Zoom • Click Car/Person to Follow
+      </div>
+
+      <!-- Bottom Action Bar for Live Hackathon Demo -->
+      <div class="demo-dock">
+        <button class="action-btn danger" onclick="injectRandomIncident()">
+          💥 Inject Road Accident
+        </button>
+        <button class="action-btn emergency" onclick="dispatchAmbulance()">
+          🚑 Dispatch Ambulance
+        </button>
+        <button class="action-btn neutral" onclick="clearAllIncidents()">
+          🧹 Clear All Incidents
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: RoadPulse Analytics & Consul Command Sidebar -->
+    <aside class="sidebar">
+      <!-- 2x2 KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-title">Mobility Index</span>
+          <span id="kpi-mobility" class="kpi-value good">100%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Vehicles / Citizens</span>
+          <span id="kpi-vehicles" class="kpi-value">0 / 0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Avg City Speed</span>
+          <span id="kpi-speed" class="kpi-value">0 km/h</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Active Incidents</span>
+          <span id="kpi-incidents" class="kpi-value">0</span>
+        </div>
+      </div>
+
+      <!-- Consul Service Discovery Health Panel -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>🔌 Consul Service Mesh</h3>
+          <span class="live-tag">LIVE DISCOVERY</span>
+        </div>
+        <div id="consul-services-list" class="services-list">
+          <div class="empty-msg">Connecting to Consul via Gateway...</div>
+        </div>
+      </div>
+
+      <!-- Active Incidents & AI Detour Plans -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>🚨 Incidents & Smart Detours</h3>
+        </div>
+        <div id="incidents-feed" class="feed-list">
+          <div class="empty-msg">All corridors clear. No active incidents.</div>
+        </div>
+      </div>
+
+      <!-- Smart Signal Timing & AI Actions Log -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3>🚦 Signal Optimization & AI Actions</h3>
+        </div>
+        <div id="signals-feed" class="feed-list">
+          <div class="empty-msg">Monitoring intersection queues...</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Three.js 3D Engine & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

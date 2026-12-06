@@ -1,0 +1,7 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+consul.exe
+LICENSE
+.DS_Store
