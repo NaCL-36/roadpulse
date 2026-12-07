@@ -1,0 +1,81 @@
+services:
+  consul:
+    image: hashicorp/consul:latest
+    container_name: roadpulse-consul
+    command: agent -dev -ui -client=0.0.0.0
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  city-simulator:
+    build: .
+    container_name: roadpulse-simulator
+    command: python -m city_simulator.main
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_HOST=city-simulator
+      - SERVICE_PORT=8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      consul:
+        condition: service_healthy
+
+  traffic-service:
+    build: .
+    container_name: roadpulse-traffic
+    command: python -m traffic_service.main
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_HOST=traffic-service
+      - SERVICE_PORT=8002
+    ports:
+      - "8002:8002"
+    depends_on:
+      consul:
+        condition: service_healthy
+
+  incident-service:
+    build: .
+    container_name: roadpulse-incident
+    command: python -m incident_service.main
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_HOST=incident-service
+      - SERVICE_PORT=8003
+    ports:
+      - "8003:8003"
+    depends_on:
+      consul:
+        condition: service_healthy
+
+  gateway-service:
+    build: .
+    container_name: roadpulse-gateway
+    command: python -m gateway_service.main
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_HOST=gateway-service
+      - SERVICE_PORT=8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      consul:
+        condition: service_healthy
+
+  frontend:
+    build: .
+    container_name: roadpulse-frontend
+    command: python -m http.server 3000 -d frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - gateway-service

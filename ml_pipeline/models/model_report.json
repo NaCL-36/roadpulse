@@ -1,0 +1,15 @@
+{
+  "data_source": "Real Kaggle Datasets (traffic.csv + RTA Dataset.csv)",
+  "trained_via": "Jupyter Notebook (Real_Data_ML_Pipeline.ipynb)",
+  "records": {
+    "traffic_rows": 48120,
+    "incident_rows": 257426
+  },
+  "metrics": {
+    "signal_optimizer_r2": 0.9996,
+    "signal_optimizer_mae_sec": 0.003,
+    "congestion_classifier_acc": 99.97,
+    "incident_detector_acc": 100.0,
+    "incident_detector_f1": 100.0
+  }
+}
