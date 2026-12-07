@@ -66,9 +66,12 @@ def find_detour_path(
 ) -> Optional[dict]:
     adj: Dict[str, List[dict]] = {}
     for seg in segments:
-        if seg.get("segment_id") in blocked_segment_ids:
+        sid = seg.get("segment_id") or seg.get("id")
+        if sid in blocked_segment_ids:
             continue
-        adj.setdefault(seg["from_node"], []).append(seg)
+        u = seg.get("from_node") or seg.get("from")
+        if u:
+            adj.setdefault(u, []).append(seg)
 
     queue = deque([(start_node, [start_node], [])])
     visited = {start_node}
@@ -77,7 +80,7 @@ def find_detour_path(
         curr, node_path, seg_path = queue.popleft()
         if curr == end_node and seg_path:
             coords = [[nodes_map[n]["lat"], nodes_map[n]["lon"]] for n in node_path if n in nodes_map]
-            names = " -> ".join(nodes_map[n]["name"] for n in node_path if n in nodes_map)
+            names = " -> ".join(nodes_map[n].get("name", n) for n in node_path if n in nodes_map)
             dist = sum(
                 haversine_km(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1])
                 for i in range(len(coords) - 1)
@@ -89,8 +92,8 @@ def find_detour_path(
             }
 
         for edge in adj.get(curr, []):
-            nxt = edge["to_node"]
-            if nxt not in visited:
+            nxt = edge.get("to_node") or edge.get("to")
+            if nxt and nxt not in visited:
                 visited.add(nxt)
                 queue.append((nxt, node_path + [nxt], seg_path + [edge]))
     return None
@@ -109,29 +112,44 @@ def health_check():
 @app.post("/evaluate")
 def evaluate_incidents(req: IncidentEvaluateRequest):
     hour = int(req.virtual_time.split(":")[0]) if ":" in req.virtual_time else 8
-    nodes_map = {n["node_id"]: n for n in req.nodes}
-    segments_map = {s["segment_id"]: s for s in req.segments}
+
+    nodes_map = {}
+    for n in req.nodes:
+        nid = n.get("node_id") or n.get("id")
+        if nid:
+            nodes_map[nid] = n
+
+    segments_map = {}
+    for s in req.segments:
+        sid = s.get("segment_id") or s.get("id")
+        if sid:
+            segments_map[sid] = s
 
     alerts = []
     detour_plans = []
-    blocked_ids = {inc["segment_id"] for inc in req.incidents if "segment_id" in inc}
+    blocked_ids = {
+        inc.get("segment_id") or inc.get("id")
+        for inc in req.incidents
+        if (inc.get("segment_id") or inc.get("id"))
+    }
 
     for inc in req.incidents:
-        seg_id = inc.get("segment_id")
+        seg_id = inc.get("segment_id") or inc.get("id")
         seg = segments_map.get(seg_id)
-        road_name = inc.get("road_name") or (seg["name"] if seg else seg_id)
+        road_name = inc.get("road_name") or (seg.get("name") if seg else seg_id)
         detour = None
 
         if seg:
-            detour = find_detour_path(
-                seg["from_node"], seg["to_node"], nodes_map, req.segments, blocked_ids
-            )
-            if detour:
-                detour_plans.append({
-                    "incident_id": inc.get("incident_id"),
-                    "blocked_road_name": road_name,
-                    **detour,
-                })
+            u = seg.get("from_node") or seg.get("from")
+            v = seg.get("to_node") or seg.get("to")
+            if u and v:
+                detour = find_detour_path(u, v, nodes_map, req.segments, blocked_ids)
+                if detour:
+                    detour_plans.append({
+                        "incident_id": inc.get("incident_id") or inc.get("id"),
+                        "blocked_road_name": road_name,
+                        **detour,
+                    })
 
         detour_text = (
             f"Rerouting via {detour['detour_route_names']} ({detour['total_distance_km']} km)."
@@ -139,7 +157,7 @@ def evaluate_incidents(req: IncidentEvaluateRequest):
             else "Monitoring alternate corridors."
         )
         alerts.append({
-            "alert_id": inc.get("incident_id"),
+            "alert_id": inc.get("incident_id") or inc.get("id"),
             "category": "CONFIRMED_INCIDENT",
             "title": f"{inc.get('type', 'ACCIDENT')} on {road_name}",
             "description": f"Severe obstruction detected at {inc.get('reported_at', req.virtual_time)}. {detour_text}",
@@ -147,7 +165,7 @@ def evaluate_incidents(req: IncidentEvaluateRequest):
 
     if incident_classifier is not None:
         for seg in req.segments:
-            seg_id = seg.get("segment_id")
+            seg_id = seg.get("segment_id") or seg.get("id")
             if seg_id in blocked_ids:
                 continue
 
@@ -186,10 +204,11 @@ def evaluate_incidents(req: IncidentEvaluateRequest):
 
     for veh in req.vehicles:
         if veh.get("type") == "AMBULANCE":
+            veh_id = veh.get("vehicle_id") or veh.get("id")
             alerts.append({
-                "alert_id": veh.get("vehicle_id"),
+                "alert_id": veh_id,
                 "category": "EMERGENCY_VEHICLE",
-                "title": f"Priority Green Wave: {veh.get('vehicle_id')}",
+                "title": f"Priority Green Wave: {veh_id}",
                 "description": f"Emergency dispatch en route to {veh.get('final_destination')} at {veh.get('speed_kmh')} km/h.",
             })
 
