@@ -567,17 +567,17 @@ function updatePedestrians(dt, simSpeed, latestSignals) {
       return;
     }
 
-    // Check if pedestrian is right at a road crosswalk curb and traffic has GREEN
+    // Check if pedestrian is right at a road crosswalk curb and vehicles have GREEN/YELLOW
     let waitAtCrosswalk = false;
     if (p.axis === "X") {
       for (const cx of COLS_X) {
         const distToCurb = (cx - p.dir * 6.8) - p.mesh.position.x;
-        if (Math.sign(distToCurb) === p.dir && Math.abs(distToCurb) < 1.3) {
-          // Check NS signal if present
-          const sig = Object.values(sigByCoord).find(
-            (s) => Math.abs(toWorldPos(s.lon, s.lat).x - cx) < 4
-          );
-          if (sig && sig.ns_state === "GREEN") {
+        if (Math.sign(distToCurb) === p.dir && Math.abs(distToCurb) < 1.5) {
+          const sig = Object.values(sigByCoord).find((s) => {
+            const sp = toWorldPos(s.lon, s.lat);
+            return Math.abs(sp.x - cx) < 4 && Math.abs(sp.z - p.mesh.position.z) < 12;
+          });
+          if (sig && sig.ns_state !== "RED") {
             waitAtCrosswalk = true;
           }
         }
@@ -585,15 +585,17 @@ function updatePedestrians(dt, simSpeed, latestSignals) {
     } else {
       for (const rz of ROWS_Z) {
         const distToCurb = (rz - p.dir * 6.8) - p.mesh.position.z;
-        if (Math.sign(distToCurb) === p.dir && Math.abs(distToCurb) < 1.3) {
-          const sig = Object.values(sigByCoord).find(
-            (s) => Math.abs(toWorldPos(s.lon, s.lat).z - rz) < 4
-          );
-          if (sig && sig.ew_state === "GREEN") {
+        if (Math.sign(distToCurb) === p.dir && Math.abs(distToCurb) < 1.5) {
+          const sig = Object.values(sigByCoord).find((s) => {
+            const sp = toWorldPos(s.lon, s.lat);
+            return Math.abs(sp.z - rz) < 4 && Math.abs(sp.x - p.mesh.position.x) < 12;
+          });
+          if (sig && sig.ew_state !== "RED") {
             waitAtCrosswalk = true;
           }
         }
       }
+    
     }
 
     if (waitAtCrosswalk) {
