@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadPulse — Smart Mobility Web Portal & Command Center</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #060b16;
+      --bg-sidebar: #0b1222;
+      --bg-card: #10192e;
+      --bg-card-hover: #16223d;
+      --bg-input: #0a101f;
+      --border: rgba(148, 163, 184, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= SIDEBAR NAVIGATION ================= */
+    .sidebar {
+      width: 255px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .logo-text h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(59, 130, 246, 0.08));
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #fff;
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+    }
+
+    .nav-badge.danger {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .main-wrapper {
+      margin-left: 255px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: rgba(11, 18, 34, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .city-clock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 9px;
+    }
+
+    .city-clock strong {
+      font-size: 17px;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .period-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+    .content-area {
+      padding: 22px 24px 40px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= CARDS, GRIDS & CHARTS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 18px;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-num {
+      font-size: 27px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    .grid-2-1 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-2-1, .grid-2 { grid-template-columns: 1fr; }
+      .sidebar { width: 215px; }
+      .main-wrapper { margin-left: 215px; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 245px;
+      width: 100%;
+    }
+
+    /* ================= TABLES & FILTERS ================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input, .select-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus, .select-input:focus { border-color: var(--cyan); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    .veh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .veh-CAR { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .veh-BUS { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .veh-AMBULANCE { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    /* ================= INTERSECTION SIGNAL CARDS ================= */
+    .sig-card {
+      background: #0c1426;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .sig-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sig-lights-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .axis-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bulb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .bulb-GREEN { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .bulb-YELLOW { background: #facc15; box-shadow: 0 0 10px #facc15; }
+    .bulb-RED { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+
+    /* ================= FEEDS & ARCHITECTURE ================= */
+    .feed-box {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .feed-card {
+      background: #0c1426;
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .feed-card.red { border-left-color: var(--crimson); background: rgba(239, 68, 68, 0.08); }
+    .feed-card.cyan { border-left-color: var(--cyan); background: rgba(56, 189, 248, 0.08); }
+
+    .arch-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .arch-node {
+      flex: 1;
+      min-width: 150px;
+      background: #0c1426;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .arch-arrow {
+      font-size: 18px;
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    .iframe-container {
+      width: 100%;
+      height: calc(100vh - 135px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .iframe-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT NAVIGATION SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo-area">
+        <div class="logo-icon">R</div>
+        <div class="logo-text">
+          <h2>RoadPulse</h2>
+          <span>Smart City Web Portal</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" onclick="switchTab('overview', this)">
+          <span>🏠 Command Overview</span>
+          <span class="nav-badge">LIVE</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('vehicles', this)">
+          <span>🚗 Vehicles & Fleet</span>
+          <span class="nav-badge" id="nav-veh-count">0</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('signals', this)">
+          <span>🚦 Traffic Signals & AI</span>
+          <span class="nav-badge" id="nav-sig-count">0</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('incidents', this)">
+          <span>🚨 Incidents & Detours</span>
+          <span class="nav-badge danger" id="nav-inc-count">0</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('ml-arch', this)">
+          <span>🧠 ML Models & Consul</span>
+          <span class="nav-badge">305K</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('city3d', this)">
+          <span>🌐 3D Living City View</span>
+          <span class="nav-badge">3D</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="live-pill">
+        <span class="pulse-dot" id="gateway-dot"></span>
+        <span id="gateway-status-text">Gateway API Connected</span>
+      </div>
+      <a href="index.html" class="btn btn-primary" style="justify-content: center;">
+        ↗ Fullscreen 3D City
+      </a>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN CONTENT WORKSPACE -->
+  <div class="main-wrapper">
+    <!-- TOP GLOBAL SIMULATION BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="city-clock">
+          <strong id="top-time">--:--</strong>
+          <span class="period-tag" id="top-period">SYNCING</span>
+        </div>
+        <span style="font-size: 12px; color: var(--text-muted);" id="page-subtitle">
+          Mansoura Smart District • Unified Telemetry & Control
+        </span>
+      </div>
+
+      <div class="control-bar">
+        <button class="btn" onclick="setSimSpeed(1, true)">⏸ Pause</button>
+        <button class="btn" onclick="setSimSpeed(1, false)">1x</button>
+        <button class="btn" onclick="setSimSpeed(3, false)">3x</button>
+        <button class="btn" onclick="setSimSpeed(8, false)">8x</button>
+        <span style="color: var(--border);">|</span>
+        <button class="btn" onclick="jumpTime(7, 30, '07:30')">07:30 Rush</button>
+        <button class="btn" onclick="jumpTime(12, 0, '12:00')">12:00 Noon</button>
+        <button class="btn" onclick="jumpTime(21, 0, '21:00')">21:00 Night</button>
+        <span style="color: var(--border);">|</span>
+        <button class="btn btn-danger" onclick="postAction(['/api/incidents/inject', '/api/control/accident', '/api/simulation/accident'])">
+          🚨 Inject Accident
+        </button>
+        <button class="btn btn-amber" onclick="postAction(['/api/incidents/ambulance', '/api/control/ambulance', '/api/simulation/ambulance'])">
+          🚑 Dispatch Ambulance
+        </button>
+        <button class="btn btn-emerald" onclick="postAction(['/api/incidents/clear', '/api/control/clear', '/api/simulation/clear'])">
+          🧹 Clear All
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: COMMAND OVERVIEW                                             -->
+      <!-- =================================================================== -->
+      <section id="tab-overview" class="tab-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>MOBILITY INDEX</span><span>📈</span></div>
+            <div class="kpi-num" id="kpi-mobility" style="color: var(--emerald);">--%</div>
+            <div class="kpi-sub">Overall traffic flow efficiency</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>AVG NETWORK SPEED</span><span>⚡</span></div>
+            <div class="kpi-num" id="kpi-speed" style="color: var(--cyan);">-- km/h</div>
+            <div class="kpi-sub">Real-time average across all roads</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>ACTIVE FLEET / CITIZENS</span><span>🚗</span></div>
+            <div class="kpi-num" id="kpi-fleet">-- / 46</div>
+            <div class="kpi-sub" id="kpi-fleet-breakdown">Cars, Buses & Ambulances</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>INCIDENTS & ALERTS</span><span>⚠️</span></div>
+            <div class="kpi-num" id="kpi-incidents" style="color: var(--amber);">0</div>
+            <div class="kpi-sub">Active obstructions & ML triggers</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>ML AI ENGINE</span><span>🧠</span></div>
+            <div class="kpi-num" id="kpi-ml" style="color: var(--purple); font-size: 21px; padding-top: 6px;">ONLINE</div>
+            <div class="kpi-sub">RandomForest + GradientBoosting</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>📈 Real-Time Mobility Index (%) & City Speed (km/h)</h3>
+              <span class="tag">LIVE STREAM</span>
+            </div>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🚙 Live Fleet Composition</h3>
+              <span class="tag">VEHICLE TYPES</span>
+            </div>
+            <div class="chart-wrap"><canvas id="fleetChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🚦 Intersection Queue Load (NS vs EW)</h3>
+              <span class="tag">SIGNAL QUEUES</span>
+            </div>
+            <div class="chart-wrap"><canvas id="queueChart"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>⚡ Latest AI Decisions & Incident Feed</h3>
+              <span class="tag">AUTO-PILOT</span>
+            </div>
+            <div class="feed-box" id="overview-feed">
+              <div style="color: var(--text-muted); font-size: 12px;">Syncing live AI telemetry...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: LIVE VEHICLES & FLEET TELEMETRY                              -->
+      <!-- =================================================================== -->
+      <section id="tab-vehicles" class="tab-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>TOTAL ACTIVE VEHICLES</span><span>🚘</span></div>
+            <div class="kpi-num" id="veh-total" style="color: var(--cyan);">0</div>
+            <div class="kpi-sub">Tracked via GPS telemetry</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>PASSENGER CARS</span><span>🚗</span></div>
+            <div class="kpi-num" id="veh-cars" style="color: #7dd3fc;">0</div>
+            <div class="kpi-sub">Standard urban commuters</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>PUBLIC TRANSIT BUSES</span><span>🚌</span></div>
+            <div class="kpi-num" id="veh-buses" style="color: var(--amber);">0</div>
+            <div class="kpi-sub">High-capacity corridor routes</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>EMERGENCY AMBULANCES</span><span>🚑</span></div>
+            <div class="kpi-num" id="veh-amb" style="color: var(--crimson);">0</div>
+            <div class="kpi-sub">Priority green-wave dispatch</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🚗 Live Vehicle GPS & Speed Registry</h3>
+            <div class="filter-bar">
+              <input type="text" id="veh-search" class="search-input" placeholder="Search Vehicle ID or Destination..." oninput="renderVehiclesTable()" />
+              <select id="veh-type-filter" class="select-input" onchange="renderVehiclesTable()">
+                <option value="ALL">All Vehicle Types</option>
+                <option value="CAR">Cars Only</option>
+                <option value="BUS">Buses Only</option>
+                <option value="AMBULANCE">Ambulances Only</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vehicle ID</th>
+                  <th>Type</th>
+                  <th>Current Speed</th>
+                  <th>Current Segment / Road</th>
+                  <th>Destination</th>
+                  <th>GPS Coordinates</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="vehicles-tbody">
+                <tr><td colspan="7" style="color: var(--text-muted);">Loading live vehicles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: INTERSECTIONS & AI SIGNAL CONTROL                            -->
+      <!-- =================================================================== -->
+      <section id="tab-signals" class="tab-section">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🚦 Live Adaptive Traffic Signals & RandomForest Optimizer</h3>
+            <span class="tag">PORT 8002 • ML ACTIVE</span>
+          </div>
+          <div class="grid-3" id="signals-cards-grid">
+            <div style="color: var(--text-muted); font-size: 13px;">Loading intersection controllers...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🛣️ All Road Corridors Speed & Congestion Breakdown</h3>
+            <span class="tag">REAL-TIME SEGMENTS</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Segment ID</th>
+                  <th>Corridor Name</th>
+                  <th>Current Speed</th>
+                  <th>Free Flow</th>
+                  <th>Vehicles</th>
+                  <th>Queue</th>
+                  <th>Condition</th>
+                </tr>
+              </thead>
+              <tbody id="segments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: INCIDENTS, ML ANOMALIES & SMART DETOURS                      -->
+      <!-- =================================================================== -->
+      <section id="tab-incidents" class="tab-section">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🚨 Active Incidents & GradientBoosting Anomaly Alerts</h3>
+              <span class="tag">PORT 8003 • ML DETECTOR</span>
+            </div>
+            <div class="feed-box" id="incidents-detail-feed">
+              <div style="color: var(--text-muted); font-size: 12px;">No active incidents detected.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>🧭 AI Calculated Smart Detour Plans (BFS Rerouting)</h3>
+              <span class="tag">AUTO REROUTE</span>
+            </div>
+            <div class="feed-box" id="detours-detail-feed">
+              <div style="color: var(--text-muted); font-size: 12px;">No active road closures requiring detours.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: ML MODELS, KAGGLE DATASETS & CONSUL ARCHITECTURE             -->
+      <!-- =================================================================== -->
+      <section id="tab-ml-arch" class="tab-section">
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>MODEL 1 • SIGNAL OPTIMIZER</span><span>🌲</span></div>
+            <div class="kpi-num" style="color: var(--emerald);">R² = 0.9996</div>
+            <div class="kpi-sub">RandomForestRegressor • MAE: 0.003s • 48,120 Kaggle Traffic rows</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>MODEL 2 • CONGESTION CLASSIFIER</span><span>📊</span></div>
+            <div class="kpi-num" style="color: var(--cyan);">99.97% Acc</div>
+            <div class="kpi-sub">RandomForestClassifier • 4 Risk Levels (LOW to CRITICAL)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>MODEL 3 • INCIDENT DETECTOR</span><span>⚡</span></div>
+            <div class="kpi-num" style="color: var(--purple);">100% F1</div>
+            <div class="kpi-sub">GradientBoostingClassifier • 257,426 Kaggle RTA Accident rows</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🔗 HashiCorp Consul Service Mesh (Live Microservices Health)</h3>
+            <span class="tag">DOCKER COMPOSE CLUSTER</span>
+          </div>
+          <div class="grid-3" id="consul-cards-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🏗️ End-to-End System Architecture Pipeline</h3>
+            <span class="tag">MICROSERVICES + ML + 3D</span>
+          </div>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <div style="font-size: 20px;">📓</div>
+              <strong style="font-size: 12.5px; color: var(--cyan);">Jupyter ML Pipeline</strong>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Kaggle CSVs → Feature Engineering → .joblib Models</p>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-node">
+              <div style="font-size: 20px;">🏙️</div>
+              <strong style="font-size: 12.5px; color: var(--emerald);">City Simulator (:8001)</strong>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Vehicles, Pedestrians, Signals & Rush Cycles</p>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-node">
+              <div style="font-size: 20px;">🧠</div>
+              <strong style="font-size: 12.5px; color: var(--purple);">ML Services (:8002 / :8003)</strong>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Signal Optimization & Incident Detour Inference</p>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-node">
+              <div style="font-size: 20px;">🌐</div>
+              <strong style="font-size: 12.5px; color: var(--amber);">API Gateway (:8000) & UI (:3000)</strong>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Consul Discovery → 3D Twin & Web Portal</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 6: EMBEDDED 3D LIVING CITY VIEW                                 -->
+      <!-- =================================================================== -->
+      <section id="tab-city3d" class="tab-section">
+        <div class="iframe-container">
+          <iframe src="index.html" title="RoadPulse 3D Living City"></iframe>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const API_BASE =
+      window.location.port === "3000"
+        ? `${window.location.protocol}//${window.location.hostname}:8000`
+        : "http://localhost:8000";
+
+    let latestPayload = null;
+    let trendChart = null;
+    let fleetChart = null;
+    let queueChart = null;
+
+    const timeHistory = [];
+    const mobilityHistory = [];
+    const speedHistory = [];
+
+    // Navigation Tab Switcher
+    function switchTab(tabKey, btnEl) {
+      document.querySelectorAll(".tab-section").forEach((sec) => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((btn) => btn.classList.remove("active"));
+      document.getElementById(`tab-${tabKey}`).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    // Initialize Charts
+    function initCharts() {
+      if (!window.Chart) return;
+
+      trendChart = new Chart(document.getElementById("trendChart").getContext("2d"), {
+        type: "line",
+        data: {
+          labels: timeHistory,
+          datasets: [
+            {
+              label: "Mobility Index (%)",
+              data: mobilityHistory,
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.14)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 2,
+            },
+            {
+              label: "Avg City Speed (km/h)",
+              data: speedHistory,
+              borderColor: "#38bdf8",
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { color: "rgba(148,163,184,0.08)" } },
+            y: { min: 0, max: 105, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
+          },
+        },
+      });
+
+      fleetChart = new Chart(document.getElementById("fleetChart").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: ["Passenger Cars", "Transit Buses", "Ambulances"],
+          datasets: [
+            {
+              data: [10, 2, 0],
+              backgroundColor: ["#38bdf8", "#f59e0b", "#ef4444"],
+              borderColor: "#10192e",
+              borderWidth: 3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          cutout: "64%",
+          plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", font: { size: 11 } } } },
+        },
+      });
+
+      queueChart = new Chart(document.getElementById("queueChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [
+            { label: "NS Queue", data: [], backgroundColor: "#38bdf8", borderRadius: 5 },
+            { label: "EW Queue", data: [], backgroundColor: "#f59e0b", borderRadius: 5 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: "#94a3b8", stepSize: 2 }, grid: { color: "rgba(148,163,184,0.08)" } },
+          },
+        },
+      });
+    }
+
+    // Simulation Control Actions
+    async function postAction(paths, payload = {}) {
+      for (const path of paths) {
+        try {
+          const res = await fetch(`${API_BASE}${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            syncDashboard();
+            return;
+          }
+        } catch (_) {}
+      }
+    }
+
+    function setSimSpeed(speed, paused) {
+      postAction(["/api/control/speed", "/api/simulation/speed"], {
+        speed,
+        speed_multiplier: speed,
+        paused,
+      });
+    }
+
+    function jumpTime(hour, minute, time) {
+      postAction(["/api/control/time", "/api/simulation/time"], { hour, minute, time });
+    }
+
+    // Render Vehicles Table (with Search & Type Filter)
+    function renderVehiclesTable() {
+      if (!latestPayload) return;
+      const city = latestPayload.city || latestPayload.simulation || {};
+      const vehicles = city.vehicles || [];
+      const segments = city.segments || [];
+      const segNameMap = {};
+      segments.forEach((s) => {
+        segNameMap[s.segment_id || s.id] = s.name || s.segment_id || s.id;
+      });
+
+      const query = (document.getElementById("veh-search").value || "").toLowerCase();
+      const typeFilter = document.getElementById("veh-type-filter").value;
+
+      const filtered = vehicles.filter((v) => {
+        const vid = (v.vehicle_id || v.id || "").toLowerCase();
+        const dest = (v.final_destination || "").toLowerCase();
+        const vtype = (v.type || "CAR").toUpperCase();
+        const matchQuery = !query || vid.includes(query) || dest.includes(query);
+        const matchType = typeFilter === "ALL" || vtype === typeFilter;
+        return matchQuery && matchType;
+      });
+
+      const tbody = document.getElementById("vehicles-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">No matching vehicles found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((v) => {
+          const vid = v.vehicle_id || v.id || "VEH";
+          const vtype = (v.type || "CAR").toUpperCase();
+          const spd = Number(v.speed_kmh || 0);
+          const segId = v.current_segment || v.segment_id || "";
+          const roadName = segNameMap[segId] || segId || "Main Avenue";
+          const lat = Number(v.lat || 0).toFixed(5);
+          const lon = Number(v.lon || 0).toFixed(5);
+          const status =
+            vtype === "AMBULANCE"
+              ? '<span style="color:#fca5a5;font-weight:700;">🚨 PRIORITY WAVE</span>'
+              : spd < 3
+              ? '<span style="color:#fbbf24;font-weight:700;">⏸ STOPPED / QUEUED</span>'
+              : '<span style="color:#34d399;font-weight:700;">● CRUISING</span>';
+
+          return `
+            <tr>
+              <td style="font-weight:700;font-family:monospace;">${vid}</td>
+              <td><span class="veh-badge veh-${vtype}">${vtype}</span></td>
+              <td><strong>${spd.toFixed(1)}</strong> km/h</td>
+              <td>${roadName}</td>
+              <td>${v.final_destination || "Central District"}</td>
+              <td style="font-family:monospace;font-size:11px;color:var(--text-muted);">${lat}, ${lon}</td>
+              <td>${status}</td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    // Main Telemetry Sync Loop
+    async function syncDashboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard`);
+        if (!res.ok) throw new Error("API Offline");
+        const data = await res.json();
+        latestPayload = data;
+
+        document.getElementById("gateway-dot").style.background = "#10b981";
+        document.getElementById("gateway-status-text").textContent = "Gateway API Connected";
+
+        const city = data.city || data.simulation || {};
+        const metrics = city.metrics || {};
+        const traffic = data.traffic_analysis || data.traffic || {};
+        const incidentData = data.incident_analysis || data.incident || {};
+
+        const vTime = city.virtual_time || "12:00";
+        document.getElementById("top-time").textContent = vTime;
+        document.getElementById("top-period").textContent = (city.day_period || "ACTIVE").replace(/_/g, " ");
+
+        const vehicles = city.vehicles || [];
+        const signals = city.signals || [];
+        const segments = city.segments || [];
+        const alerts = incidentData.alerts || [];
+        const detours = incidentData.detour_plans || [];
+        const recs = traffic.signal_recommendations || [];
+        const services = data.services_health || [];
+
+        const carsCount = vehicles.filter((v) => (v.type || "CAR") === "CAR").length;
+        const busCount = vehicles.filter((v) => v.type === "BUS").length;
+        const ambCount = vehicles.filter((v) => v.type === "AMBULANCE").length;
+
+        // Update Sidebar Badges
+        document.getElementById("nav-veh-count").textContent = vehicles.length;
+        document.getElementById("nav-sig-count").textContent = signals.length;
+        document.getElementById("nav-inc-count").textContent = alerts.length;
+
+        // Update Overview KPIs
+        const mobility =
+          traffic.mobility_index_percent !== undefined
+            ? traffic.mobility_index_percent
+            : metrics.mobility_index ?? 100;
+        const avgSpeed = metrics.average_speed_kmh ?? 45.0;
+
+        const mobEl = document.getElementById("kpi-mobility");
+        mobEl.textContent = `${mobility}%`;
+        mobEl.style.color = mobility >= 75 ? "#10b981" : mobility >= 50 ? "#f59e0b" : "#ef4444";
+
+        document.getElementById("kpi-speed").textContent = `${avgSpeed} km/h`;
+        document.getElementById("kpi-fleet").textContent = `${vehicles.length} / 46`;
+        document.getElementById("kpi-fleet-breakdown").textContent = `${carsCount} Cars • ${busCount} Buses • ${ambCount} Amb`;
+
+        const incEl = document.getElementById("kpi-incidents");
+        incEl.textContent = alerts.length;
+        incEl.style.color = alerts.length > 0 ? "#ef4444" : "#10b981";
+
+        // Update Vehicles Tab KPIs & Table
+        document.getElementById("veh-total").textContent = vehicles.length;
+        document.getElementById("veh-cars").textContent = carsCount;
+        document.getElementById("veh-buses").textContent = busCount;
+        document.getElementById("veh-amb").textContent = ambCount;
+        renderVehiclesTable();
+
+        // Update Charts
+        if (trendChart && timeHistory[timeHistory.length - 1] !== vTime) {
+          timeHistory.push(vTime);
+          mobilityHistory.push(mobility);
+          speedHistory.push(avgSpeed);
+          if (timeHistory.length > 22) {
+            timeHistory.shift();
+            mobilityHistory.shift();
+            speedHistory.shift();
+          }
+          trendChart.update("none");
+        }
+
+        if (fleetChart) {
+          fleetChart.data.datasets[0].data = [carsCount, busCount, ambCount];
+          fleetChart.update("none");
+        }
+
+        if (queueChart && signals.length) {
+          queueChart.data.labels = signals.map((s) =>
+            (s.name || s.intersection_id || "").replace(/Signal|Crossing|Square/gi, "").trim()
+          );
+          queueChart.data.datasets[0].data = signals.map((s) => s.queue_ns || 0);
+          queueChart.data.datasets[1].data = signals.map((s) => s.queue_ew || 0);
+          queueChart.update("none");
+        }
+
+        // Overview Combined AI Feed
+        const overviewFeed = document.getElementById("overview-feed");
+        const combinedItems = [
+          ...alerts.map((a) => `
+            <div class="feed-card red">
+              <div style="font-size:12px;font-weight:700;color:#fca5a5;">🚨 ${a.title}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${a.description}</div>
+            </div>`),
+          ...recs.map((r) => `
+            <div class="feed-card">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#fcd34d;">
+                <span>⚡ ${r.intersection_name || r.intersection_id}</span>
+                <span style="color:#34d399;">+${r.extra_green_seconds}s ${r.direction}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${r.reason}</div>
+            </div>`),
+        ];
+        overviewFeed.innerHTML = combinedItems.length
+          ? combinedItems.join("")
+          : '<div style="color:var(--text-muted);font-size:12px;">Traffic flowing smoothly. ML models monitoring live telemetry.</div>';
+
+        // Tab 3: Signals Cards & Segments Table
+        const recByInter = {};
+        recs.forEach((r) => { recByInter[r.intersection_id] = r; });
+
+        document.getElementById("signals-cards-grid").innerHTML = signals
+          .map((sig) => {
+            const sid = sig.intersection_id || sig.id;
+            const rec = recByInter[sid];
+            return `
+              <div class="sig-card">
+                <div class="sig-header">
+                  <strong style="font-size:13px;">${sig.name || sid}</strong>
+                  <span class="tag">${sig.remaining_seconds ?? 0}s left</span>
+                </div>
+                <div class="sig-lights-row">
+                  <div class="axis-box">
+                    <div>
+                      <div style="font-size:10px;color:var(--text-muted);">NORTH-SOUTH</div>
+                      <strong style="font-size:13px;">Queue: ${sig.queue_ns ?? 0}</strong>
+                    </div>
+                    <span class="bulb bulb-${sig.ns_state || "RED"}"></span>
+                  </div>
+                  <div class="axis-box">
+                    <div>
+                      <div style="font-size:10px;color:var(--text-muted);">EAST-WEST</div>
+                      <strong style="font-size:13px;">Queue: ${sig.queue_ew ?? 0}</strong>
+                    </div>
+                    <span class="bulb bulb-${sig.ew_state || "GREEN"}"></span>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:${rec ? "#34d399" : "var(--text-muted)"};">
+                  ${rec ? `🧠 ML Decision: +${rec.extra_green_seconds}s ${rec.direction} (${rec.confidence_percent}% conf)` : "🧠 ML Decision: Balanced phase timing"}
+                </div>
+              </div>`;
+          })
+          .join("");
+
+        document.getElementById("segments-tbody").innerHTML = segments
+          .map((seg) => {
+            const cur = Number(seg.current_speed_kmh || 0);
+            const ff = Number(seg.free_flow_speed_kmh || 50);
+            const ratio = cur / Math.max(1, ff);
+            const status =
+              ratio >= 0.7
+                ? '<span style="color:#34d399;font-weight:700;">OPTIMAL</span>'
+                : ratio >= 0.4
+                ? '<span style="color:#fbbf24;font-weight:700;">MODERATE</span>'
+                : '<span style="color:#f87171;font-weight:700;">CONGESTED</span>';
+            return `
+              <tr>
+                <td style="font-family:monospace;">${seg.segment_id || seg.id}</td>
+                <td style="font-weight:600;">${seg.name}</td>
+                <td><strong>${cur.toFixed(1)}</strong> km/h</td>
+                <td>${ff} km/h</td>
+                <td>${seg.vehicle_count ?? 0}</td>
+                <td>${seg.queue_count ?? 0}</td>
+                <td>${status}</td>
+              </tr>`;
+          })
+          .join("");
+
+        // Tab 4: Incidents & Detours
+        document.getElementById("incidents-detail-feed").innerHTML = alerts.length
+          ? alerts
+              .map(
+                (a) => `
+                <div class="feed-card red">
+                  <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#fca5a5;">
+                    <span>⚠️ ${a.title}</span>
+                    <span class="tag">${a.category}</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:5px;">${a.description}</div>
+                </div>`
+              )
+              .join("")
+          : '<div style="color:var(--text-muted);font-size:12px;">All corridors clear. No active incidents or ML anomalies.</div>';
+
+        document.getElementById("detours-detail-feed").innerHTML = detours.length
+          ? detours
+              .map(
+                (d) => `
+                <div class="feed-card cyan">
+                  <div style="font-size:12.5px;font-weight:700;color:#7dd3fc;">
+                    🧭 Detour for Blocked: ${d.blocked_road_name}
+                  </div>
+                  <div style="font-size:12px;color:#fff;margin-top:4px;font-weight:600;">
+                    Route: ${d.detour_route_names}
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">
+                    Total Alternate Distance: ${d.total_distance_km} km
+                  </div>
+                </div>`
+              )
+              .join("")
+          : '<div style="color:var(--text-muted);font-size:12px;">No detour corridors active right now.</div>';
+
+        // Tab 5: Consul Services Grid
+        if (services.length) {
+          document.getElementById("consul-cards-grid").innerHTML = services
+            .map((s) => {
+              const ok = s.status === "passing";
+              return `
+                <div class="sig-card" style="border-color:${ok ? "rgba(16,185,129,0.4)" : "rgba(239,68,68,0.4)"};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${s.service_name}</strong>
+                    <span style="color:${ok ? "#34d399" : "#f87171"};font-weight:800;font-size:11px;">
+                      ${ok ? "● PASSING" : "✖ CRITICAL"}
+                    </span>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+                    Registered via HashiCorp Consul Service Discovery
+                  </div>
+                </div>`;
+            })
+            .join("");
+        }
+      } catch (err) {
+        document.getElementById("gateway-dot").style.background = "#ef4444";
+        document.getElementById("gateway-status-text").textContent = "Reconnecting Gateway...";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initCharts();
+      syncDashboard();
+      setInterval(syncDashboard, 1000);
+    });
+  </script>
+</body>
+</html>
