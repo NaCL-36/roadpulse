@@ -1,0 +1,299 @@
+{
+  "version": 2,
+  "city_name": "New Mansoura City",
+  "seed": 20261208,
+  "geo": {
+    "center_lat": 31.043,
+    "center_lon": 31.3735,
+    "scale_x": 12000,
+    "scale_z": 22000
+  },
+  "grid": {
+    "cols": 9,
+    "rows": 9,
+    "spacing": 112,
+    "jitter": 2.2,
+    "origin_x": -448,
+    "origin_z": -448
+  },
+  "rules": {
+    "setback_min": 1.2,
+    "setback_max": 2.1,
+    "gap_min": 0.35,
+    "gap_max": 1.15,
+    "floors_min": 6,
+    "floors_max": 30,
+    "residents_per_floor": 3,
+    "residents_per_car": 2,
+    "parking_slot_width": 2.45,
+    "parking_slot_depth": 4.9,
+    "parking_surface_depth": 10.2,
+    "max_surface_slots": 36,
+    "compound_wall_height": 2.6,
+    "compound_internal_street": 7.0
+  },
+  "road_classes": {
+    "arterial": { "width": 26, "sidewalk": 5.5, "lanes": 6, "median": 2.2, "speed": 70 },
+    "secondary": { "width": 17, "sidewalk": 4.5, "lanes": 4, "median": 1.1, "speed": 55 },
+    "local": { "width": 10, "sidewalk": 3.5, "lanes": 2, "median": 0, "speed": 35 },
+    "compound": { "width": 8, "sidewalk": 2.6, "lanes": 2, "median": 0, "speed": 25 },
+    "spur": { "width": 14, "sidewalk": 4, "lanes": 4, "median": 0, "speed": 60 }
+  },
+  "row_classes": ["arterial", "local", "secondary", "local", "arterial", "local", "secondary", "local", "arterial"],
+  "col_classes": ["arterial", "local", "secondary", "local", "arterial", "local", "secondary", "local", "arterial"],
+  "row_names": [
+    "Airport Road",
+    "El-Salam Street",
+    "El-Nasr Boulevard",
+    "Tahrir Street",
+    "Republic Avenue",
+    "University Street",
+    "South Corniche",
+    "El-Gomhoria Street",
+    "Ring Road South"
+  ],
+  "col_names": [
+    "West Ring Road",
+    "El-Nasr Street",
+    "Al-Ahram Street",
+    "Cinema Street",
+    "Central Axis",
+    "Hospital Street",
+    "Industrial Avenue",
+    "Power Street",
+    "East Ring Road"
+  ],
+  "zones": {
+    "matrix": [
+      ["villas", "compounds", "compounds", "dense_residential", "dense_residential", "services", "industrial", "industrial"],
+      ["villas", "compounds", "dense_residential", "dense_residential", "services", "services", "industrial", "industrial"],
+      ["villas", "compounds", "dense_residential", "commercial", "dense_residential", "education", "industrial", "utilities"],
+      ["villas", "dense_residential", "dense_residential", "city_center", "city_center", "commercial", "services", "utilities"],
+      ["dense_residential", "dense_residential", "commercial", "city_center", "city_center", "commercial", "services", "power"],
+      ["dense_residential", "villas", "commercial", "dense_residential", "dense_residential", "education", "industrial", "power"],
+      ["compounds", "villas", "dense_residential", "dense_residential", "commercial", "services", "industrial", "utilities"],
+      ["compounds", "villas", "dense_residential", "dense_residential", "commercial", "services", "water", "industrial"]
+    ],
+    "profiles": {
+      "city_center": {
+        "label": "Downtown",
+        "residential_ratio": 0.72,
+        "floors": [16, 30],
+        "depth": [15, 20],
+        "width": [17, 28],
+        "arches": ["tower", "setback", "cylinder", "slant"],
+        "palette": ["#e8d8c3", "#d7c4ad", "#c9d6df", "#f1e4cf", "#b9c8d4", "#dfe7ec"],
+        "roof_palette": ["#475569", "#334155", "#64748b", "#7c5c3e"],
+        "kind_mix": { "residential": 0.72, "commercial": 0.18, "office": 0.1 }
+      },
+      "dense_residential": {
+        "label": "El-Nasr Residential",
+        "residential_ratio": 0.94,
+        "floors": [8, 26],
+        "depth": [13, 16],
+        "width": [13, 22],
+        "arches": ["tower", "setback", "lshape", "slab"],
+        "palette": ["#e4d3bd", "#dcc7ae", "#efdfc8", "#d6c1a7", "#e9d8c4", "#cdb79b", "#f0e2cf"],
+        "roof_palette": ["#7c5c3e", "#475569", "#8a6a4b", "#5b6673"],
+        "kind_mix": { "residential": 0.94, "commercial": 0.06 }
+      },
+      "villas": {
+        "label": "Al-Yasmin Villas",
+        "residential_ratio": 1.0,
+        "floors": [6, 9],
+        "depth": [13, 16],
+        "width": [12, 18],
+        "arches": ["pitched", "slant", "villa"],
+        "palette": ["#f2dfc6", "#edd2b4", "#f7e7d0", "#e5cdb4", "#f5e6d3"],
+        "roof_palette": ["#8a4b2a", "#9a5a33", "#6b3f26", "#7c2d12"],
+        "kind_mix": { "residential": 1.0 }
+      },
+      "compounds": {
+        "label": "Al-Andalus Compound",
+        "residential_ratio": 1.0,
+        "floors": [6, 10],
+        "depth": [13, 16],
+        "width": [13, 19],
+        "arches": ["pitched", "setback", "villa", "slant"],
+        "palette": ["#f3e3ce", "#e9d5bb", "#f8ead8", "#e2cdb2", "#efe0cc"],
+        "roof_palette": ["#8a4b2a", "#6b3f26", "#475569", "#9a5a33"],
+        "kind_mix": { "residential": 1.0 }
+      },
+      "commercial": {
+        "label": "Tahrir Commercial",
+        "residential_ratio": 0.22,
+        "floors": [4, 14],
+        "depth": [16, 22],
+        "width": [15, 27],
+        "arches": ["mall", "lshape", "tower", "slant", "setback"],
+        "palette": ["#d8e1e8", "#e7d8c4", "#c6d7e4", "#f0e3d0", "#d9c8b2"],
+        "roof_palette": ["#475569", "#334155", "#7c5c3e", "#64748b"],
+        "kind_mix": { "commercial": 0.68, "office": 0.2, "residential": 0.12 }
+      },
+      "services": {
+        "label": "Government Services",
+        "residential_ratio": 0.08,
+        "floors": [3, 10],
+        "depth": [15, 20],
+        "width": [16, 27],
+        "arches": ["setback", "lshape", "ushape", "tower"],
+        "palette": ["#e9eef2", "#dfe7ec", "#f0e6d6", "#d7e1e8"],
+        "roof_palette": ["#475569", "#334155", "#0284c7"],
+        "kind_mix": { "facility": 0.62, "office": 0.2, "commercial": 0.1, "residential": 0.08 }
+      },
+      "education": {
+        "label": "University District",
+        "residential_ratio": 0.05,
+        "floors": [3, 7],
+        "depth": [15, 20],
+        "width": [16, 28],
+        "arches": ["lshape", "ushape", "setback", "dome"],
+        "palette": ["#eef2f4", "#e6ddce", "#dbe7ee", "#f3e8d7"],
+        "roof_palette": ["#475569", "#334155", "#0ea5e9"],
+        "kind_mix": { "facility": 0.68, "office": 0.17, "residential": 0.05, "commercial": 0.1 }
+      },
+      "industrial": {
+        "label": "East Industrial Zone",
+        "residential_ratio": 0.0,
+        "floors": [1, 4],
+        "depth": [20, 30],
+        "width": [22, 38],
+        "arches": ["factory", "warehouse", "sawtooth"],
+        "palette": ["#b9c2c9", "#aeb8c0", "#c6cfd5", "#9ea9b3", "#d2d9de"],
+        "roof_palette": ["#64748b", "#475569", "#7c8794"],
+        "kind_mix": { "industrial": 0.72, "facility": 0.28 }
+      },
+      "utilities": {
+        "label": "Utility Corridor",
+        "residential_ratio": 0.0,
+        "floors": [1, 5],
+        "depth": [20, 30],
+        "width": [22, 36],
+        "arches": ["industrial", "warehouse", "setback"],
+        "palette": ["#c2cbd2", "#b4bfc8", "#d3dbe0"],
+        "roof_palette": ["#64748b", "#475569"],
+        "kind_mix": { "facility": 0.5, "industrial": 0.5 }
+      },
+      "power": {
+        "label": "Power District",
+        "residential_ratio": 0.0,
+        "floors": [1, 4],
+        "depth": [22, 32],
+        "width": [24, 38],
+        "arches": ["industrial", "warehouse"],
+        "palette": ["#bcc6cd", "#aeb9c1", "#cbd4da"],
+        "roof_palette": ["#64748b", "#475569"],
+        "kind_mix": { "facility": 0.65, "industrial": 0.35 }
+      },
+      "water": {
+        "label": "Water Treatment District",
+        "residential_ratio": 0.0,
+        "floors": [1, 3],
+        "depth": [24, 34],
+        "width": [26, 40],
+        "arches": ["industrial", "warehouse"],
+        "palette": ["#c7d2d9", "#bfcbd3", "#d9e1e5"],
+        "roof_palette": ["#64748b", "#475569"],
+        "kind_mix": { "facility": 0.8, "industrial": 0.2 }
+      }
+    }
+  },
+  "landmarks": [
+    { "facility": "police_hq", "name": "New Mansoura Police HQ", "block": [3, 3], "side": "N", "width": 34, "depth": 30, "floors": 5 },
+    { "facility": "governorate", "name": "Governorate Building", "block": [4, 3], "side": "S", "width": 42, "depth": 34, "floors": 7 },
+    { "facility": "mosque", "name": "Grand Republic Mosque", "block": [3, 4], "side": "W", "width": 30, "depth": 32, "floors": 2 },
+    { "facility": "mall", "name": "Nile Mall", "block": [4, 5], "side": "N", "width": 52, "depth": 38, "floors": 5 },
+    { "facility": "hospital", "name": "New Mansoura General Hospital", "block": [2, 5], "side": "S", "width": 58, "depth": 38, "floors": 9 },
+    { "facility": "university", "name": "New Mansoura University", "block": [6, 5], "side": "N", "width": 68, "depth": 44, "floors": 6 },
+    { "facility": "fire_station", "name": "Civil Protection Fire Station", "block": [5, 6], "side": "W", "width": 30, "depth": 30, "floors": 3 },
+    { "facility": "electricity_company", "name": "Delta Electricity Company", "block": [3, 7], "side": "W", "width": 40, "depth": 34, "floors": 5 },
+    { "facility": "water_treatment", "name": "New Mansoura Water Treatment", "block": [7, 6], "side": "N", "width": 54, "depth": 42, "floors": 2 },
+    { "facility": "contracting", "name": "Delta Contracting Company", "block": [6, 6], "side": "N", "width": 38, "depth": 34, "floors": 4 },
+    { "facility": "metro_station", "name": "Republic Metro & Bus Hub", "block": [4, 4], "side": "S", "width": 32, "depth": 26, "floors": 2 },
+    { "facility": "bus_station", "name": "Tahrir Bus Terminal", "block": [4, 2], "side": "E", "width": 36, "depth": 30, "floors": 2 },
+    { "facility": "mosque", "name": "Al-Noor Mosque", "block": [1, 2], "side": "W", "width": 28, "depth": 30, "floors": 2 },
+    { "facility": "mosque", "name": "El-Salam Mosque", "block": [5, 3], "side": "N", "width": 28, "depth": 30, "floors": 2 },
+    { "facility": "park", "name": "Tahrir Central Park", "block": [3, 5], "side": "E", "width": 26, "depth": 36, "floors": 0 },
+    { "facility": "park", "name": "Airport Gateway Park", "block": [0, 4], "side": "S", "width": 34, "depth": 30, "floors": 0 }
+  ],
+  "auto_facilities": [
+    { "facility": "police_substation", "count": 8, "width": 20, "depth": 26, "floors": 3, "zones": ["dense_residential", "villas", "compounds", "commercial", "services", "city_center", "industrial"], "spread": true },
+    { "facility": "clinic", "count": 3, "width": 22, "depth": 26, "floors": 4, "zones": ["dense_residential", "villas", "city_center"], "spread": true },
+    { "facility": "nursery", "count": 2, "width": 20, "depth": 24, "floors": 2, "zones": ["dense_residential", "villas", "compounds"], "spread": true },
+    { "facility": "primary_school", "count": 3, "width": 26, "depth": 28, "floors": 4, "zones": ["dense_residential", "villas", "compounds"], "spread": true },
+    { "facility": "prep_school", "count": 2, "width": 28, "depth": 28, "floors": 5, "zones": ["dense_residential", "education", "services"], "spread": true },
+    { "facility": "secondary_school", "count": 2, "width": 30, "depth": 30, "floors": 5, "zones": ["dense_residential", "education"], "spread": true },
+    { "facility": "post_office", "count": 3, "width": 18, "depth": 24, "floors": 3, "zones": ["commercial", "city_center", "dense_residential"], "spread": true },
+    { "facility": "bank", "count": 4, "width": 20, "depth": 26, "floors": 4, "zones": ["city_center", "commercial", "services"], "spread": true },
+    { "facility": "gas_station", "count": 4, "width": 30, "depth": 26, "floors": 1, "zones": ["dense_residential", "commercial", "villas", "industrial"], "spread": true, "require_arterial": true },
+    { "facility": "supermarket", "count": 5, "width": 24, "depth": 26, "floors": 2, "zones": ["dense_residential", "villas", "compounds", "commercial"], "spread": true },
+    { "facility": "restaurant", "count": 8, "width": 18, "depth": 24, "floors": 2, "zones": ["commercial", "city_center", "services", "villas"], "spread": true },
+    { "facility": "park", "count": 4, "width": 30, "depth": 28, "floors": 0, "zones": ["dense_residential", "villas", "compounds", "city_center"], "spread": true },
+    { "facility": "playground", "count": 3, "width": 24, "depth": 24, "floors": 0, "zones": ["dense_residential", "villas", "compounds"], "spread": true },
+    { "facility": "factory", "count": 6, "width": 34, "depth": 34, "floors": 3, "zones": ["industrial"], "spread": true },
+    { "facility": "warehouse", "count": 8, "width": 30, "depth": 30, "floors": 2, "zones": ["industrial", "utilities"], "spread": true }
+  ],
+  "external_sites": [
+    {
+      "type": "airport",
+      "name": "New Mansoura International Airport",
+      "node": "AP2",
+      "x": 980,
+      "z": -560,
+      "rotation": 0,
+      "runway": { "x": 980, "z": -700, "w": 520, "d": 46, "rotation": 0 },
+      "terminal": { "x": 930, "z": -540, "w": 130, "d": 42, "floors": 3 },
+      "tower": { "x": 1050, "z": -520 },
+      "apron": { "x": 980, "z": -620, "w": 240, "d": 70 },
+      "parking": { "x": 800, "z": -540, "w": 90, "d": 44, "slots": 180 }
+    },
+    {
+      "type": "nuclear",
+      "name": "El-Dabaa Nuclear Power Plant",
+      "node": "NP2",
+      "x": 940,
+      "z": 620,
+      "rotation": 0,
+      "reactor": { "x": 940, "z": 620, "r": 38, "dome": 22 },
+      "cooling": [{ "x": 1080, "z": 650, "r": 26, "h": 62 }, { "x": 1150, "z": 560, "r": 26, "h": 62 }],
+      "fence": { "x": 1000, "z": 620, "w": 300, "d": 220 },
+      "parking": { "x": 850, "z": 560, "w": 80, "d": 40, "slots": 90 }
+    }
+  ],
+  "signals": {
+    "major_rows": [0, 2, 4, 6, 8],
+    "major_cols": [0, 2, 4, 6, 8],
+    "roundabouts": [
+      { "gx": 4, "gz": 4, "radius": 21, "island": 8.5 },
+      { "gx": 6, "gz": 2, "radius": 17, "island": 7 },
+      { "gx": 2, "gz": 6, "radius": 17, "island": 7 }
+    ],
+    "green_ns": 25,
+    "green_ew": 27,
+    "yellow": 3,
+    "green_wave_speed": 55,
+    "pedestrian_green": 12
+  },
+  "traffic": {
+    "active_morning": 300,
+    "active_evening": 280,
+    "active_midday": 150,
+    "active_night": 48,
+    "max_vehicles": 340,
+    "mix": { "CAR": 0.78, "TAXI": 0.1, "BUS": 0.035, "TRUCK": 0.045, "POLICE": 0.025, "AMBULANCE": 0.015 },
+    "registry_max_cars": 9000,
+    "service_units": { "BUS": 10, "TRUCK": 12, "POLICE": 10, "AMBULANCE": 6 }
+  },
+  "environment": {
+    "tree_spacing": 41,
+    "lamp_spacing": 31,
+    "median_lamp_spacing": 38,
+    "nile_x": -640,
+    "nile_width": 120
+  },
+  "quality": {
+    "high": { "pixel_ratio": 2, "shadows": true, "trees": 1.0, "pedestrians": 80, "point_lights": 6, "fog": 0.0011 },
+    "medium": { "pixel_ratio": 1.35, "shadows": true, "trees": 0.65, "pedestrians": 48, "point_lights": 3, "fog": 0.0014 },
+    "low": { "pixel_ratio": 1, "shadows": false, "trees": 0.32, "pedestrians": 0, "point_lights": 0, "fog": 0.0018 }
+  }
+}

@@ -173,6 +173,31 @@ The dashboard refreshes every two seconds. Valid incidents and detours generated
 by the ML services appear in the alert panels, and the 3D page visualizes
 vehicles, signals and incidents live.
 
+### 3D living city controls
+
+The `frontend/index.html` page now renders curved Catmull-Rom roads, a central
+roundabout, seeded architectural buildings, instanced trees/streetlights/
+pedestrians, a smooth day/night sky and lightweight incident physics.
+
+- **⚡ Lite Mode / ✨ Detailed Mode** toggles a low-cost city (instanced box
+  buildings, no detailed props, no shadow pass, pixel ratio 1, physics paused).
+  The choice is remembered in `localStorage`; add `?quality=lite` to the URL to
+  force it.
+- **🧪 Physics On / Off** pauses or resumes the cannon-es incident simulation.
+  With physics on, a new accident turns the nearest car into a dynamic body: it
+  spins/rolls, collides with buildings and moving traffic, then sleeps after
+  losing speed. Clearing the incident restores normal traffic.
+- Physics uses a vendored copy of **cannon-es 0.20.0** at
+  `frontend/vendor/cannon-es.js`; `frontend/package.json` records the same
+  pinned version. It runs in the browser, so the Docker image needs no extra
+  build step. If the module cannot load, accidents fall back to a lightweight
+  visual spin animation.
+- To try it: open <http://localhost:3000/index.html>, click **Inject Road
+  Accident**, and watch the impacted car near its incident marker. Then click
+  **Lite Mode** to compare draw calls and **Clear All Incidents** to reset.
+
+No backend API, topic, or payload shape was changed for the 3D upgrade.
+
 Useful API calls (PowerShell `curl.exe` or bash `curl`):
 
 ```bash
@@ -235,7 +260,7 @@ roadpulse/
 ├── traffic_service/    # ML signal recommendations (port 8002)
 ├── incident_service/   # ML incidents + detours (port 8003)
 ├── gateway_service/    # public API + dashboard aggregation (port 8000)
-├── frontend/           # dashboard.html, index.html, app.js
+├── frontend/           # dashboard.html, index.html, app.js, vendor/cannon-es.js
 ├── shared/             # Consul registration/discovery helpers
 ├── ml_pipeline/        # trained .joblib models and training script
 ├── docker-compose.yml  # Consul + 5 app containers, health checks

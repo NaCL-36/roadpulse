@@ -1,0 +1,9 @@
+{
+  "name": "roadpulse-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RoadPulse 3D living-city frontend. Three.js r128 is loaded from CDN; cannon-es 0.20.0 is vendored under frontend/vendor so the Docker image works without a frontend build step.",
+  "dependencies": {
+    "cannon-es": "0.20.0"
+  }
+}
