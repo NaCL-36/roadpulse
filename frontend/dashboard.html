@@ -601,13 +601,13 @@
         <button class="btn" onclick="jumpTime(12, 0, '12:00')">12:00 Noon</button>
         <button class="btn" onclick="jumpTime(21, 0, '21:00')">21:00 Night</button>
         <span style="color: var(--border);">|</span>
-        <button class="btn btn-danger" onclick="postAction(['/api/incidents/inject', '/api/control/accident', '/api/simulation/accident'])">
+        <button class="btn btn-danger" onclick="injectAccident()">
           🚨 Inject Accident
         </button>
-        <button class="btn btn-amber" onclick="postAction(['/api/incidents/ambulance', '/api/control/ambulance', '/api/simulation/ambulance'])">
+        <button class="btn btn-amber" onclick="dispatchAmbulance()">
           🚑 Dispatch Ambulance
         </button>
-        <button class="btn btn-emerald" onclick="postAction(['/api/incidents/clear', '/api/control/clear', '/api/simulation/clear'])">
+        <button class="btn btn-emerald" onclick="clearAllIncidents()">
           🧹 Clear All
         </button>
       </div>
@@ -996,32 +996,47 @@
     }
 
     // Simulation Control Actions
-    async function postAction(paths, payload = {}) {
-      for (const path of paths) {
-        try {
-          const res = await fetch(`${API_BASE}${path}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) {
-            syncDashboard();
-            return;
-          }
-        } catch (_) {}
-      }
+    async function postAction(path, payload = {}) {
+      try {
+        const res = await fetch(`${API_BASE}${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          syncDashboard();
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
 
     function setSimSpeed(speed, paused) {
-      postAction(["/api/control/speed", "/api/simulation/speed"], {
-        speed,
-        speed_multiplier: speed,
-        paused,
-      });
+      postAction("/api/control/speed", { multiplier: paused ? 0 : speed });
     }
 
-    function jumpTime(hour, minute, time) {
-      postAction(["/api/control/time", "/api/simulation/time"], { hour, minute, time });
+    function jumpTime(hour, minute) {
+      postAction("/api/control/time", { hour, minute });
+    }
+
+    function injectAccident() {
+      postAction("/api/control/incident", { incident_type: "ACCIDENT", severity: "HIGH" });
+    }
+
+    function dispatchAmbulance() {
+      postAction("/api/control/emergency", {});
+    }
+
+    async function clearAllIncidents() {
+      const incidents = latestPayload?.city?.incidents || [];
+      for (const inc of incidents) {
+        try {
+          await fetch(`${API_BASE}/api/control/incident/${inc.incident_id}`, {
+            method: "DELETE",
+          });
+        } catch (_) {}
+      }
+      syncDashboard();
     }
 
     // Render Vehicles Table (with Search & Type Filter)

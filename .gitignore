@@ -5,3 +5,6 @@ __pycache__/
 consul.exe
 LICENSE
 .DS_Store
+.env
+.runtime/
+*.log

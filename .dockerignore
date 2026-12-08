@@ -4,4 +4,7 @@ __pycache__
 *.py[cod]
 consul.exe
 LICENSE
-.git 
+.git
+.env
+.runtime
+*.log
